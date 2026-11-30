@@ -1,21 +1,7 @@
 # Receitas — trabalho de Desenvolvimento Android
 
-![Capa do trabalho](docs/capa-trabalho-android.png)
-
-> 📄 **Resumo da entrega em PDF** (avaliação, testes, como rodar e QR code do repositório): [`docs/ENTREGA-trabalho-final.pdf`](docs/ENTREGA-trabalho-final.pdf)
-
-## Objetivo
-
-App para **encontrar receitas, ver os detalhes, favoritar e cadastrar as suas próprias receitas**.
-As receitas vêm da API pública [TheMealDB](https://www.themealdb.com/api.php). Tudo o que o usuário
-favorita ou cria fica salvo no celular (Room) e continua lá depois de fechar e abrir o app.
-
-**Fluxo completo:** buscar receitas na API → ver a lista → abrir o detalhe → favoritar ou criar uma
-receita → fechar e reabrir o app → as receitas continuam na tela **Salvas**.
-
-> **Etapas no Git**
-> - Parcial (Android Views + XML): tag [`parcial-views`](../../tree/parcial-views)
-> - Etapa 2 (Jetpack Compose): tag [`etapa2-compose`](../../tree/etapa2-compose) e branch `main`
+App para **buscar receitas** na API pública [TheMealDB](https://www.themealdb.com/api.php), ver os detalhes,
+**favoritar** e **cadastrar receitas próprias**, que ficam salvas no celular.
 
 ## Telas (prints do app rodando no emulador)
 
@@ -58,22 +44,3 @@ Pela linha de comando:
 
 **Chaves e senhas:** o projeto não usa nenhuma e **não precisa de `secrets.properties`**. A URL do TheMealDB contém `1`, que é a chave
 **pública de teste** documentada pelo próprio site. Ela não é um segredo, por isso não há `.env`.
-
-## Arquitetura
-
-Camadas (de cima para baixo, cada uma só conhece a de baixo):
-
-```
-ui (Compose + ViewModel)  →  data/repository  →  data/remote (Retrofit)
-                                              →  data/local  (Room)
-domain/model e domain/validacao: modelos e regras em Kotlin puro, usados por todos
-di: AppContainer cria e entrega as dependências
-```
-
-**Fluxo de dados (unidirecional):**
-1. O usuário digita → a tela chama `viewModel.aoMudarTermo(...)` (evento).
-2. O ViewModel espera a digitação parar (`debounce`), chama o repository em `viewModelScope`.
-3. O repository busca na API (em `Dispatchers.IO`), salva no Room e devolve a lista.
-4. O ViewModel publica um novo `UiState` num `StateFlow`; a tela coleta com
-   `collectAsStateWithLifecycle` e se redesenha.
-5. Favoritos e receitas criadas são lidos do Room como `Flow`: quando o banco muda, a tela atualiza sozinha.
