@@ -165,7 +165,59 @@ aparecer nas duas seções, e a key precisa ser única.
 
 ---
 
-## 4. Perguntas de verificação (responda sozinho antes da apresentação)
+## 4. Trabalho final: um item da avaliação por vez (o que falar e o que abrir)
+
+**3 telas em Compose, sem XML (1 pt)** — abra `ui/navigation/AppNavegacao.kt`.
+> "São 4 telas, todas `@Composable`: Busca, Detalhe, Salvas e Nova receita. Não tem `res/layout`.
+> Os XML que sobraram são strings, o tema da janela (cor antes do Compose desenhar) e ícones vetoriais."
+
+**LazyColumn (0,5)** — `BuscaScreen.kt`, função `ListaReceitas`.
+> "A LazyColumn só compõe os itens visíveis. Uso `key = { it.id }` para o Compose saber qual item é
+> qual quando a lista muda e para animar com `animateItem()`."
+
+**ViewModel (1 pt)** — `BuscaViewModel.kt`.
+> "O ViewModel guarda o estado num `StateFlow` e sobrevive à rotação. A tela só lê o estado com
+> `collectAsStateWithLifecycle` e manda eventos (`aoMudarTermo`). Isso é fluxo unidirecional:
+> estado desce, evento sobe. O `MutableStateFlow` é privado para só o ViewModel alterar."
+
+**Coroutines (1 pt)** — `BuscaViewModel.uiState` e `ReceitaRepositoryImpl.buscar`.
+> "A busca na API é `suspend`. Roda no `viewModelScope`, então é cancelada sozinha quando a tela sai
+> da pilha. O `debounce(500)` espera parar de digitar, e o `flatMapLatest` cancela a busca anterior
+> se chegar um termo novo. No repository, `withContext(Dispatchers.IO)` tira rede e disco da thread
+> principal. Eu relanço `CancellationException` porque cancelamento não é erro."
+
+**Feedback de cada estado (1 pt)** — `BuscaUiState` (sealed interface) e `ui/components/Estados.kt`.
+> "Cada operação tem seus estados: a busca tem Carregando, Sucesso, Vazio e Erro com 'Tentar
+> novamente'. O detalhe tem também 'Não encontrada'. Salvas tem Vazio e Erro. Salvar receita
+> desabilita o botão enquanto salva e mostra Snackbar de sucesso ou de erro, sem apagar o que foi
+> digitado. Como é `sealed`, o `when` não compila se eu esquecer um estado."
+> Demonstre: modo avião + termo novo → Erro → desligue o modo avião → Tentar novamente.
+
+**Navigation 3 em uma Activity (1 pt)** — `MainActivity.kt`, `Rotas.kt`, `AppNavegacao.kt`.
+> "Só existe a `MainActivity` no manifest. A pilha é uma lista de rotas que eu controlo:
+> navegar é `pilha.add(DetalheRota(id))`, voltar é `removeLastOrNull()`. O `NavDisplay` mostra a
+> última. O argumento (id) vai dentro da rota. O decorator de ViewModel dá um ViewModel por entrada."
+
+**Opcionais (0,5)** — `Receita.kt` e `MealDto.kt`.
+> "A API pode mandar `null` (ex.: `meals: null` quando não acha nada, categoria vazia). Por isso
+> `categoria: String?`, `tempoPreparo: Int?`. Trato com `?:` (valor padrão), `?.let`, `orEmpty()`
+> e `isNullOrEmpty()`. Nunca uso `!!`."
+
+**kotlinx.serialization (1 pt)** — `MealDto.kt` e `AppContainer.kt`.
+> "O Retrofit usa o conversor do kotlinx.serialization para desserializar o JSON nos DTOs
+> `@Serializable`. `@SerialName` liga `strMeal` a `nome`. `ignoreUnknownKeys` evita erro com campos
+> que eu não uso. As rotas também são `@Serializable` para a pilha ser salva."
+
+**Obrigatórios (segredos e logs)**
+> "O app não tem chave nem senha: o `1` na URL é a chave pública de teste que o próprio TheMealDB
+> documenta. Mesmo assim `secrets.properties` e `local.properties` estão no `.gitignore`. Não existe
+> nenhum `Log` nem interceptor de log HTTP, então nada vai para o Logcat."
+> Se perguntarem "e se tivesse chave?": "Colocaria em `secrets.properties` (no `.gitignore`), leria
+> no `build.gradle.kts` e passaria por `BuildConfig`, e mandaria o arquivo separado para o professor."
+
+---
+
+## 5. Perguntas de verificação (responda sozinho antes da apresentação)
 
 1. O que acontece com uma busca em andamento se eu digitar outra letra? Em que linha isso acontece?
 2. Se eu tirar o `SavedStateHandle` e guardar o termo numa variável comum do ViewModel, o que se perde?

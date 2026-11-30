@@ -54,7 +54,7 @@ Pela linha de comando:
 ./gradlew connectedDebugAndroidTest  # testes de UI (precisa de emulador/celular conectado)
 ```
 
-**Chaves e senhas:** o projeto não usa nenhuma. A URL do TheMealDB contém `1`, que é a chave
+**Chaves e senhas:** o projeto não usa nenhuma e **não precisa de `secrets.properties`**. A URL do TheMealDB contém `1`, que é a chave
 **pública de teste** documentada pelo próprio site. Ela não é um segredo, por isso não há `.env`.
 
 **Dica:** a API tem nomes em inglês. Experimente buscar `chicken`, `cake` ou `pasta`.
@@ -76,6 +76,21 @@ Pela linha de comando:
 | Compose UI Test, AndroidX Test | Testes de interface no emulador. |
 
 ## Requisitos → onde estão implementados
+
+### Trabalho final (7 pontos)
+
+| Item da avaliação | Pontos | Onde está |
+|---|---|---|
+| 3+ telas conectadas, tudo em Compose, sem layout XML | 1 | 4 telas: `ui/busca`, `ui/detalhe`, `ui/salvas`, `ui/novareceita`. Não existe pasta `res/layout` (os XML em `res/` são só strings, tema da janela e ícones vetoriais) |
+| Lista com LazyColumn/LazyRow | 0,5 | `BuscaScreen.ListaReceitas` e `SalvasScreen` (`LazyColumn` com `key = id` e `animateItem`) |
+| ViewModel gerencia estado e responde ao usuário | 1 | `BuscaViewModel`, `DetalheViewModel`, `SalvasViewModel`, `NovaReceitaViewModel`: expõem `StateFlow`, a tela só chama funções (`aoMudarTermo`, `alternarFavorita`, `salvar`…) |
+| Operação assíncrona com coroutines | 1 | Busca na API (`suspend` + Retrofit) em `viewModelScope` com `debounce` + `flatMapLatest` (cancela a busca anterior); `withContext(Dispatchers.IO)` no `ReceitaRepositoryImpl`; Room com `suspend`/`Flow` |
+| Feedback para cada estado assíncrono | 1 | **Busca:** Carregando / Sucesso / Vazio / Erro com "Tentar novamente". **Detalhe:** Carregando / Sucesso / Não encontrada / Erro com "Tentar novamente". **Salvas:** Carregando / Sucesso / Vazio / Erro. **Salvar receita:** botão desabilitado enquanto salva, Snackbar de sucesso (com "Ver") ou de erro (mantém o que foi digitado). Estados como `sealed interface` (o `when` obriga a tratar todos) e componentes em `ui/components/Estados.kt` |
+| Navigation 3 em uma única Activity | 1 | `MainActivity` (única Activity no `AndroidManifest.xml`) → `ui/navigation/AppNavegacao.kt` (`rememberNavBackStack`, `NavDisplay`, `entryProvider`) e `Rotas.kt` (`@Serializable` + `NavKey`, argumento em `DetalheRota(receitaId)`) |
+| Valores opcionais (`String?`, `Int?`) | 0,5 | `domain/model/Receita.kt` (`categoria: String?`, `tempoPreparo: Int?`, `imagemUrl: String?`); `MealDto` (a API manda `null`); tratamento com `?.`, `?:`, `orEmpty()`, `isNullOrEmpty()`, `ifBlank { null }`, `let` em `ReceitaMappers.kt`, `MealDto.ingredientesComMedida()`, `DetalheScreen` e `NovaReceitaScreen` |
+| kotlinx.serialization | 1 | Desserializa o JSON da API em `data/remote/MealDto.kt` (`@Serializable`, `@SerialName`, `Json { ignoreUnknownKeys = true }` no `di/AppContainer.kt`); serializa as rotas da navegação (`Rotas.kt`) para salvar a pilha |
+| **Obrigatório:** sem dados sensíveis no Git | — | O app não usa chave nem senha (o `1` da URL é a chave pública de teste do TheMealDB). `local.properties` e `secrets.properties` estão no `.gitignore`. Histórico conferido: nenhuma credencial |
+| **Obrigatório:** sem dados sensíveis nos logs | — | Não há `Log`, `println` nem `HttpLoggingInterceptor` no código; nada do usuário vai para o Logcat |
 
 ### Etapa 2 (Compose)
 
