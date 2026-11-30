@@ -2,6 +2,8 @@
 
 ![Capa do trabalho](docs/capa-trabalho-android.png)
 
+> 📄 **Resumo da entrega em PDF** (avaliação, testes, como rodar e QR code do repositório): [`docs/ENTREGA-trabalho-final.pdf`](docs/ENTREGA-trabalho-final.pdf)
+
 ## Objetivo
 
 App para **encontrar receitas, ver os detalhes, favoritar e cadastrar as suas próprias receitas**.
