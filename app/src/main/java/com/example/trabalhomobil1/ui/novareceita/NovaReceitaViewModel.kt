@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * Estado do formulário. Os campos "tocado" controlam quando mostrar o erro:
@@ -31,7 +32,9 @@ data class NovaReceitaUiState(
     val ingredientesTocado: Boolean = false,
     val salvando: Boolean = false,
     // Preenchido após salvar: a tela mostra o Snackbar e avisa que já mostrou.
-    val idSalvo: String? = null
+    val idSalvo: String? = null,
+    // true quando o banco falhou ao salvar: a tela mostra um Snackbar de erro.
+    val erroAoSalvar: Boolean = false
 ) {
     val validacao: ResultadoValidacao
         get() = ValidadorReceita.validar(nome, tempo, ingredientes)
@@ -78,23 +81,30 @@ class NovaReceitaViewModel(private val repository: ReceitaRepository) : ViewMode
         val estado = _uiState.value
         if (!estado.podeSalvar) return // Defesa extra: o botão já fica desabilitado.
 
-        _uiState.update { it.copy(salvando = true) }
+        _uiState.update { it.copy(salvando = true, erroAoSalvar = false) }
         viewModelScope.launch {
-            val id = repository.criarReceita(
-                NovaReceita(
-                    nome = estado.nome.trim(),
-                    categoria = estado.categoria.trim().ifBlank { null },
-                    tempoPreparo = estado.tempo.trim().toInt(),
-                    ingredientes = estado.ingredientes,
-                    modoPreparo = estado.modoPreparo.trim().ifBlank { null }
+            try {
+                val id = repository.criarReceita(
+                    NovaReceita(
+                        nome = estado.nome.trim(),
+                        categoria = estado.categoria.trim().ifBlank { null },
+                        tempoPreparo = estado.tempo.trim().toInt(),
+                        ingredientes = estado.ingredientes,
+                        modoPreparo = estado.modoPreparo.trim().ifBlank { null }
+                    )
                 )
-            )
-            // Limpa o formulário e guarda o id para o Snackbar oferecer "Ver".
-            _uiState.value = NovaReceitaUiState(idSalvo = id)
+                // Sucesso: limpa o formulário e guarda o id para o Snackbar oferecer "Ver".
+                _uiState.value = NovaReceitaUiState(idSalvo = id)
+            } catch (erro: CancellationException) {
+                throw erro // Cancelamento não é erro: precisa continuar subindo.
+            } catch (erro: Exception) {
+                // Erro: mantém o que o usuário digitou e libera o botão para tentar de novo.
+                _uiState.update { it.copy(salvando = false, erroAoSalvar = true) }
+            }
         }
     }
 
-    fun mensagemExibida() = _uiState.update { it.copy(idSalvo = null) }
+    fun mensagemExibida() = _uiState.update { it.copy(idSalvo = null, erroAoSalvar = false) }
 
     companion object {
         fun fabrica(repository: ReceitaRepository): ViewModelProvider.Factory = viewModelFactory {

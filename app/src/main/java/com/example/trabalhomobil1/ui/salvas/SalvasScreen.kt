@@ -65,6 +65,7 @@ fun SalvasScreen(
             when (atual) {
                 SalvasUiState.Carregando -> IndicadorCarregando()
                 SalvasUiState.Vazio -> MensagemEstado(stringResource(R.string.salvas_vazio))
+                SalvasUiState.Erro -> MensagemEstado(stringResource(R.string.salvas_erro))
                 is SalvasUiState.Sucesso -> {
                     val textoSemFavoritas = stringResource(R.string.nenhuma_favorita)
                     val tituloMinhas = stringResource(R.string.secao_minhas_receitas)

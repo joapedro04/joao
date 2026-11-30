@@ -37,6 +37,7 @@
     <string name="titulo_salvas">Salvas</string>
     <string name="secao_minhas_receitas">Minhas receitas</string>
     <string name="secao_favoritas">Favoritas</string>
+    <string name="salvas_erro">Não foi possível carregar suas receitas salvas.</string>
     <string name="salvas_vazio">Você ainda não favoritou nem criou receitas.</string>
     <string name="nenhuma_favorita">Nenhuma favorita ainda.</string>
 
@@ -59,5 +60,6 @@
     <string name="salvar_receita">Salvar receita</string>
     <string name="formulario_incompleto">Preencha os campos obrigatórios (*) para salvar.</string>
     <string name="receita_salva">Receita salva!</string>
+    <string name="erro_ao_salvar">Não foi possível salvar a receita. Tente novamente.</string>
     <string name="ver">Ver</string>
 </resources>

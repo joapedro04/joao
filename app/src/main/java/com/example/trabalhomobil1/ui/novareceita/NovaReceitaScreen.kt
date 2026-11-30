@@ -55,12 +55,20 @@ fun NovaReceitaScreen(
     val snackbar = remember { SnackbarHostState() }
     val mensagem = stringResource(R.string.receita_salva)
     val acao = stringResource(R.string.ver)
+    val mensagemErro = stringResource(R.string.erro_ao_salvar)
 
     // Efeito colateral: roda quando idSalvo muda. Mostra o Snackbar de sucesso.
     LaunchedEffect(estado.idSalvo) {
         val id = estado.idSalvo ?: return@LaunchedEffect
         val resultado = snackbar.showSnackbar(mensagem, actionLabel = acao, duration = SnackbarDuration.Long)
         if (resultado == SnackbarResult.ActionPerformed) aoAbrirReceita(id)
+        viewModel.mensagemExibida()
+    }
+
+    // Estado de erro do salvamento: avisa sem apagar o formulário.
+    LaunchedEffect(estado.erroAoSalvar) {
+        if (!estado.erroAoSalvar) return@LaunchedEffect
+        snackbar.showSnackbar(mensagemErro)
         viewModel.mensagemExibida()
     }
 

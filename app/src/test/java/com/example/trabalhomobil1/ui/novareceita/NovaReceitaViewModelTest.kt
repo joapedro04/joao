@@ -55,6 +55,23 @@ class NovaReceitaViewModelTest {
     }
 
     @Test
+    fun `erro ao salvar mostra erro e mantem o que foi digitado`() = runTest {
+        repository.falharAoSalvar = true
+        viewModel.aoMudarNome("Bolo de cenoura")
+        viewModel.aoMudarTempo("40")
+        viewModel.aoMudarIngrediente("Cenoura")
+        viewModel.adicionarIngrediente()
+
+        viewModel.salvar()
+        advanceUntilIdle()
+
+        val estado = viewModel.uiState.value
+        assertTrue(estado.erroAoSalvar)
+        assertEquals("Bolo de cenoura", estado.nome)
+        assertTrue(estado.podeSalvar) // Botão liberado para tentar de novo.
+    }
+
+    @Test
     fun `remover o unico ingrediente torna o formulario invalido`() {
         viewModel.aoMudarNome("Bolo")
         viewModel.aoMudarTempo("40")

@@ -22,6 +22,7 @@ class FakeReceitaRepository : ReceitaRepository {
     val buscasCanceladas = mutableListOf<String>()
     var atrasoBuscaMs = 0L
     var falharBusca = false
+    var falharAoSalvar = false
     var resultadoBusca: List<Receita> = listOf(receitaDeExemplo())
 
     private val receitas = MutableStateFlow<Map<String, Receita>>(emptyMap())
@@ -55,6 +56,7 @@ class FakeReceitaRepository : ReceitaRepository {
     }
 
     override suspend fun criarReceita(nova: NovaReceita): String {
+        if (falharAoSalvar) throw IllegalStateException("Banco indisponível (simulado)")
         val id = "minha-${receitas.value.size + 1}"
         val receita = Receita(
             id = id,
